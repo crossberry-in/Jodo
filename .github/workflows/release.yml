@@ -45,6 +45,8 @@ jobs:
             git checkout --detach "refs/tags/$RELEASE_TAG"
           fi
           [[ "$(git rev-parse HEAD)" == "$(git rev-list -n 1 "refs/tags/$RELEASE_TAG")" ]] || exit 1
+          git fetch origin main
+          git merge-base --is-ancestor HEAD FETCH_HEAD || { echo 'Release tag must point to a commit on main'; exit 1; }
           version="$(sed -n 's/^projectVersionName=//p' gradle.properties)"
           [[ "$version" == "${RELEASE_TAG#v}" ]] || { echo "Tag $RELEASE_TAG does not match projectVersionName=$version"; exit 1; }
           code="$(sed -n 's/^projectVersionCode=//p' gradle.properties)"
@@ -59,8 +61,10 @@ jobs:
           java-version: '17'
       - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
       - name: Install Android SDK packages
+        shell: bash
         run: |
           set -euo pipefail
+          trap 'echo "::error title=Android SDK installation::sdkmanager failed; inspect this step log"' ERR
           sdkmanager 'platforms;android-37' 'build-tools;36.0.0' 'ndk;29.0.14206865' 'cmake;4.1.2'
       - name: Set up Rust 1.93.0
         run: |
@@ -80,7 +84,7 @@ jobs:
           chmod 600 "$RUNNER_TEMP/jodo-signing/release.jks"
           keytool -list -keystore "$RUNNER_TEMP/jodo-signing/release.jks" -storepass "$JODO_KEYSTORE_PASSWORD" -alias "$JODO_KEY_ALIAS" >/dev/null
       - name: Test and build signed release
-        run: ./gradlew :app:testReleaseUnitTest :app:assembleRelease :app:bundleRelease --stacktrace
+        run: ./gradlew :lib:kotlin:test :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease :app:bundleRelease --stacktrace
       - name: Verify artifacts, generate checksums and notes
         shell: bash
         run: |
@@ -91,6 +95,8 @@ jobs:
           test -s "$apk" && test -s "$aab"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"
           jarsigner -verify -strict "$aab" >/dev/null
+          package="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
+          [[ "$package" == com.crossberry.jodo ]] || { echo "Wrong APK package: $package"; exit 1; }
           cp "$apk" "release-assets/jodo-${RELEASE_TAG}.apk"
           cp "$aab" "release-assets/jodo-${RELEASE_TAG}.aab"
           (cd release-assets && sha256sum *.apk *.aab > SHA256SUMS.txt)
@@ -103,6 +109,8 @@ jobs:
           path: |
             release-assets/
             app/build/test-results/
+            lib/kotlin/build/test-results/
+            app/build/reports/lint-results-*.html
             app/build/outputs/mapping/release/
           if-no-files-found: warn
           retention-days: 30

@@ -23,18 +23,33 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Runner Android diagnostics
+        shell: bash
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-unset}"
+          for tool in sdkmanager rustup java; do
+            if command -v "$tool" >/dev/null 2>&1; then
+              echo "$tool available: $(command -v "$tool")"
+            else
+              echo "::warning title=Toolchain diagnostic::$tool is unavailable before Android setup"
+            fi
+          done
       - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
       - name: Install Android SDK packages
+        shell: bash
         run: |
           set -euo pipefail
+          trap 'echo "::error title=Android SDK installation::sdkmanager failed; inspect this step log"' ERR
           sdkmanager 'platforms;android-37' 'build-tools;36.0.0' 'ndk;29.0.14206865' 'cmake;4.1.2'
       - name: Set up Rust 1.93.0
+        shell: bash
         run: |
           set -euo pipefail
+          trap 'echo "::error title=Rust setup::rustup failed; inspect this step log"' ERR
           rustup toolchain install 1.93.0 --profile minimal
           rustup default 1.93.0
       - name: Build debug APK and run unit tests
-        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace
+        run: ./gradlew :lib:kotlin:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --stacktrace
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
@@ -42,5 +57,7 @@ jobs:
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/test-results/**
+            app/build/reports/lint-results-*.html
+            lib/kotlin/build/test-results/**
           if-no-files-found: warn
           retention-days: 14

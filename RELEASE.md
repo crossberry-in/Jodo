@@ -23,3 +23,7 @@ Generate and back up the initial keystore offline in a secure location; never co
 Expected Gradle outputs: `app/build/outputs/apk/debug/app-debug.apk`, `app/build/outputs/apk/release/app-release.apk`, `app/build/outputs/bundle/release/app-release.aab`. The release copies these to `jodo-vX.Y.Z.apk` and `jodo-vX.Y.Z.aab`. Gradle outputs are not stored in Git. Release builds without the four signing environment variables are not signed for distribution. The workflows do not perform device/instrumentation tests; these must be run separately before publication.
 
 **Current verification:** local JDK/Android SDK are unavailable; no build, test, signing, or publishing success has been verified here.
+
+## Current release audit (2026-12-25)
+
+The release workflow has not been run: `projectVersionName=0.6.0-alpha02` does not match a numeric `vX.Y.Z` release tag. Signing variables are used only in the release Gradle configuration and the workflow checks for their presence before building. Whether GitHub Actions secrets are configured cannot be verified with the current GitHub integration (repository secret listing returns HTTP 403). There is no confirmed production signing fingerprint; this must be compared to the existing key before the first release. No signed APK, AAB, SHA-256 artifact, installation test or GitHub Release exists. CI failure diagnostics now report tool availability and annotate SDK/Rust setup failures; review full Actions logs for the underlying error, then retry (at most five focused repairs per failure cycle).

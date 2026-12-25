@@ -13,3 +13,7 @@ The debug APK is expected under `app/build/outputs/apk/debug/`. Release artifact
 This workspace has no `java` executable or Android SDK, so these commands have **not** completed here. No APK/AAB or Android installation test is available yet.
 
 Automated CI and signed releases: [RELEASE.md](RELEASE.md).
+
+## Audit status (2026-12-25)
+
+Attempted `./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug --stacktrace` in this workspace; Gradle stopped immediately with `JAVA_HOME is not set and no 'java' command could be found in your PATH`. No compilation, tests, lint, package verification or device tests ran. The CI run [51811828011](https://github.com/crossberry-in/Jodo/actions/runs/51811828011) fails during Android SDK setup, before Gradle. Full runner logs cannot be retrieved from this sandbox (GitHub Actions log download redirects to a blocked external host); this prevents a root-cause fix of that failure without the log text. Do not interpret workflow static validation as build success.
