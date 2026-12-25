@@ -1,0 +1,3 @@
+# Privacy
+
+JODO's core keyboard is intended to work offline. This fork does not add analytics or an AI provider. Existing upstream clipboard history is opt-in; review its history retention, pinning and sensitive-content controls before enabling it. Android restricts clipboard access depending on OS version and input-method state. Do not use the keyboard to transmit typed text without a user-initiated, explicitly consented action. AI integration is not present; no provider is configured. Existing upstream network-enabled features such as extension update checks should be reviewed independently before a release.

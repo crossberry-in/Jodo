@@ -74,3 +74,7 @@ and Gradle should take care of every build task.
 
 You can also show your support by buying me a coffee, so I can stay up all night and chase away bugs or add new cool stuff :)
 See the `Sponsors` button for available options!
+
+## JODO fork notes
+
+JODO keeps `origin` for this fork and `upstream` for FlorisBoard. Sync upstream with a reviewed merge on the current working branch, resolve conflicts without dropping upstream copyright notices, and validate the app build and IME behavior before a release. See `ARCHITECTURE.md` and `BUILDING.md`.
