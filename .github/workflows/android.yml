@@ -42,7 +42,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if ! sdkmanager 'platforms;android-37' 'build-tools;36.0.0' 'ndk;29.0.14206865' 'cmake;4.1.2' > "$RUNNER_TEMP/jodo-sdk-install.log" 2>&1; then
+          if ! sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0' 'ndk;29.0.14206865' 'cmake;4.1.2' > "$RUNNER_TEMP/jodo-sdk-install.log" 2>&1; then
             echo 'Available Android 17 packages (bounded):'
             sdkmanager --list --channel=3 2>/dev/null | grep -iE 'cinnamon|android-37|build-tools;37' | head -n 12 | while IFS= read -r package; do echo "::warning title=Available SDK package::$package"; done || true
             tail -n 12 "$RUNNER_TEMP/jodo-sdk-install.log"

@@ -31,7 +31,12 @@ plugins {
 kotlin {
     android {
         namespace = "org.florisboard.lib.snygg"
-        compileSdk = providers.gradleProperty("projectCompileSdk").get().toInt()
+        // API 37 is distributed as android-37.0 rather than android-37.
+        compileSdk {
+            version = release(providers.gradleProperty("projectCompileSdk").get().toInt()) {
+                minorApiLevel = 0
+            }
+        }
         minSdk = providers.gradleProperty("projectMinSdk").get().toInt()
 
         compilerOptions {
