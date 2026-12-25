@@ -111,6 +111,9 @@ object FlorisEmojiCompat {
             registerInitCallback(initCallback)
         }
 
+        // Intentional upstream use of EmojiCompat's restricted reset API to maintain two independent instances.
+        // Keep the suppression scoped to this constructor, not the entire module.
+        @SuppressLint("RestrictedApi")
         // Despite its name, `EmojiCompat.reset()` actually creates a new instance, exactly what we need
         private val instance: EmojiCompat? = if (config != null) EmojiCompat.reset(config) else null
         val publishedInstanceFlow = MutableStateFlow<EmojiCompat?>(null)
