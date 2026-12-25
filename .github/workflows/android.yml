@@ -62,7 +62,18 @@ jobs:
           rustup toolchain install 1.93.0 --profile minimal
           rustup default 1.93.0
       - name: Build debug APK and run unit tests
-        run: ./gradlew :lib:kotlin:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --stacktrace
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! ./gradlew :lib:kotlin:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --stacktrace > "$RUNNER_TEMP/jodo-gradle.log" 2>&1; then
+            tail -n 100 "$RUNNER_TEMP/jodo-gradle.log"
+            sed -n '/^FAILURE: Build failed/,$p' "$RUNNER_TEMP/jodo-gradle.log" | head -n 35 | while IFS= read -r line; do
+              line="${line//'%'/'%25'}"
+              line="${line//$'\r'/'%0D'}"
+              echo "::error title=Gradle build failure::$line"
+            done
+            exit 1
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
