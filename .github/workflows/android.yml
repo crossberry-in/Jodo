@@ -74,6 +74,16 @@ jobs:
             done
             exit 1
           fi
+      - name: Verify debug APK and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
+          package="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
+          [[ "$package" == com.crossberry.jodo.debug ]] || { echo "Wrong debug package: $package"; exit 1; }
+          (cd app/build/outputs/apk/debug && sha256sum app-debug.apk > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
       - name: Lint debug (required)
         shell: bash
         run: |
@@ -101,6 +111,7 @@ jobs:
           name: jodo-debug-${{ github.run_id }}
           path: |
             app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/debug/SHA256SUMS.txt
             app/build/test-results/**
             app/build/reports/lint-results-*.html
             lib/kotlin/build/test-results/**
