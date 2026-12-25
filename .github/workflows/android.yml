@@ -42,8 +42,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          trap 'echo "::error title=Android SDK installation::sdkmanager failed; inspect this step log"' ERR
-          sdkmanager 'platforms;android-37' 'build-tools;36.0.0' 'ndk;29.0.14206865' 'cmake;4.1.2'
+          if ! sdkmanager 'platforms;android-37' 'build-tools;36.0.0' 'ndk;29.0.14206865' 'cmake;4.1.2' > "$RUNNER_TEMP/jodo-sdk-install.log" 2>&1; then
+            tail -n 12 "$RUNNER_TEMP/jodo-sdk-install.log"
+            while IFS= read -r line; do
+              line="${line//'%'/'%25'}"
+              line="${line//$'\r'/'%0D'}"
+              echo "::error title=Android SDK installation::$line"
+            done < <(tail -n 6 "$RUNNER_TEMP/jodo-sdk-install.log")
+            exit 1
+          fi
       - name: Set up Rust 1.93.0
         shell: bash
         run: |
