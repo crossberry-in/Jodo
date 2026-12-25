@@ -43,12 +43,15 @@ jobs:
         run: |
           set -euo pipefail
           if ! sdkmanager 'platforms;android-37' 'build-tools;36.0.0' 'ndk;29.0.14206865' 'cmake;4.1.2' > "$RUNNER_TEMP/jodo-sdk-install.log" 2>&1; then
+            echo 'Available Android 17 packages (bounded):'
+            sdkmanager --list --channel=3 2>/dev/null | grep -iE 'cinnamon|android-37|build-tools;37' | head -n 12 || true
             tail -n 12 "$RUNNER_TEMP/jodo-sdk-install.log"
             while IFS= read -r line; do
               line="${line//'%'/'%25'}"
               line="${line//$'\r'/'%0D'}"
               echo "::error title=Android SDK installation::$line"
             done < <(tail -n 6 "$RUNNER_TEMP/jodo-sdk-install.log")
+            echo "::error title=SDK package unavailable::The requested Android SDK package is absent; inspect Android 17 packages in this step log"
             exit 1
           fi
       - name: Set up Rust 1.93.0
