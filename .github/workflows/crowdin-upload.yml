@@ -7,15 +7,18 @@ on:
       - "app/src/main/res/values/strings.xml"
       - ".github/workflows/crowdin-upload.yml"
 
+permissions:
+  contents: read
+
 jobs:
   upload-to-crowdin:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Upload
-        uses: crowdin/github-action@v2
+        uses: crowdin/github-action@8f01d54f70f1713ee3f09d82c2bbb2daeac28689 # v2
         with:
           config: "crowdin.yml"
           upload_sources: true

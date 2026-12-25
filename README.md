@@ -4,7 +4,7 @@ JODO Keyboard is an independent Android keyboard application built upon the [Flo
 
 **Status:** early fork, not a production release. The installed application ID is `com.crossberry.jodo`. The source namespace remains `dev.patrickgold.florisboard` for compatibility. Launcher name, initial icon/splash artwork, English onboarding/notifications and repository links have been adapted. No APK has been verified in this workspace. Existing features should not be confused with newly implemented or tested JODO features.
 
-See [architecture](ARCHITECTURE.md), [build instructions](BUILDING.md), [privacy](PRIVACY.md), [roadmap](ROADMAP-JODO.md) and [changelog](CHANGELOG.md). Upstream's documentation is available at https://github.com/florisboard/florisboard.
+See [architecture](ARCHITECTURE.md), [build instructions](BUILDING.md), [privacy](PRIVACY.md), [roadmap](ROADMAP-JODO.md) and [changelog](CHANGELOG.md) and [CI/release instructions](RELEASE.md). Upstream's documentation is available at https://github.com/florisboard/florisboard.
 
 ## Install (after a successful local build)
 

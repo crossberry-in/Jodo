@@ -1,0 +1,25 @@
+# JODO CI and signed release procedure
+
+The included `:app` is the Android application module (`settings.gradle.kts`). The Android CI workflow builds `:app:assembleDebug` after `:app:testDebugUnitTest` on pushes to branches, PRs targeting main and manual dispatch. It uploads the APK and test results as a 14-day Actions artifact. The release workflow runs `:app:testReleaseUnitTest`, `:app:assembleRelease`, and `:app:bundleRelease`, verifies APK/AAB signatures, uploads diagnostics as a 30-day artifact, then creates a new GitHub Release containing the signed APK/AAB and SHA256SUMS.txt. It cannot publish if prior steps fail and refuses to overwrite a release with the same tag. Actions have read-only defaults; only the release job requests `contents: write`.
+
+## Repository secrets
+
+Set these in **Settings → Secrets and variables → Actions** on `crossberry-in/Jodo`:
+
+- `JODO_KEYSTORE_BASE64`: base64 of the **existing permanent** JODO release keystore file, encoded as one line (for example `base64 -w0 release.jks`).
+- `JODO_KEYSTORE_PASSWORD`: keystore password.
+- `JODO_KEY_ALIAS`: signing key alias.
+- `JODO_KEY_PASSWORD`: key password.
+
+Generate and back up the initial keystore offline in a secure location; never commit it or place it in workflow variables/artifacts. Losing or replacing the signing identity prevents normal updates to installations signed by the old key. Prefer restricting secrets to a protected release environment and trusted maintainers; protect tags matching `v*` and require reviews on main. Be aware that a malicious workflow change on a release tag could access these secrets; review and protect workflows/tags. The workflow decodes the keystore into runner temporary storage and removes it after use. Never put credentials in PR logs or release notes.
+
+## Release steps
+
+1. Merge a tested change to main; increment `projectVersionCode` and set `projectVersionName` in `gradle.properties` to the intended numeric version (for example `1.0.0`). Do not reuse a version code already shipped.
+2. Ensure the local build and device tests pass; inspect the changes to `.github/workflows` before tagging.
+3. Tag the tested main commit: `git tag -a v1.0.0 -m 'JODO 1.0.0'` then `git push origin v1.0.0`. Alternatively use workflow dispatch with an **existing** `vX.Y.Z` tag; it checks out that tag and checks the project version.
+4. Check Actions → JODO signed release. Only after GitHub confirms creation should the release be announced. Release notes include the commit and version code; SHA-256 hashes are provided with the binaries. Release artifact signing can be checked with `apksigner verify --print-certs jodo-v1.0.0.apk` and compared to the retained certificate fingerprint.
+
+Expected Gradle outputs: `app/build/outputs/apk/debug/app-debug.apk`, `app/build/outputs/apk/release/app-release.apk`, `app/build/outputs/bundle/release/app-release.aab`. The release copies these to `jodo-vX.Y.Z.apk` and `jodo-vX.Y.Z.aab`. Gradle outputs are not stored in Git. Release builds without the four signing environment variables are not signed for distribution. The workflows do not perform device/instrumentation tests; these must be run separately before publication.
+
+**Current verification:** local JDK/Android SDK are unavailable; no build, test, signing, or publishing success has been verified here.
