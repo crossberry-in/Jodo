@@ -1030,37 +1030,37 @@
     <string name="enum__utility_key_action__dynamic_switch_language_emojis" comment="Enum value label">Dynamiczne: Przełącz na emojis / Przełącz język</string>
     <!-- Unit strings (symbols) -->
     <!-- Unit strings (written words) -->
-    <plurals name="unit__hours__written">
+    <plurals name="unit__hours__written" tools:ignore="ImpliedQuantity">
         <item quantity="one">{v} godzina</item>
         <item quantity="few">{v} godziny</item>
         <item quantity="many">{v} godzin</item>
         <item quantity="other">{v} godzin</item>
     </plurals>
-    <plurals name="unit__minutes__written">
+    <plurals name="unit__minutes__written" tools:ignore="ImpliedQuantity">
         <item quantity="one">{v} minuta</item>
         <item quantity="few">{v} minuty</item>
         <item quantity="many">{v} minut</item>
         <item quantity="other">{v} minut</item>
     </plurals>
-    <plurals name="unit__seconds__written">
+    <plurals name="unit__seconds__written" tools:ignore="ImpliedQuantity">
         <item quantity="one">{v} sekunda</item>
         <item quantity="few">{v} sekundy</item>
         <item quantity="many">{v} sekund</item>
         <item quantity="other">{v} sekund</item>
     </plurals>
-    <plurals name="unit__items__written">
+    <plurals name="unit__items__written" tools:ignore="ImpliedQuantity">
         <item quantity="one">{v} element</item>
         <item quantity="few">{v} elementy</item>
         <item quantity="many">{v} elementów</item>
         <item quantity="other">{v} elementów</item>
     </plurals>
-    <plurals name="unit__characters__written">
+    <plurals name="unit__characters__written" tools:ignore="ImpliedQuantity">
         <item quantity="one">{v} znak</item>
         <item quantity="few">{v} znaki</item>
         <item quantity="many">{v} znaków</item>
         <item quantity="other">{v} znaków</item>
     </plurals>
-    <plurals name="unit__candidates__written">
+    <plurals name="unit__candidates__written" tools:ignore="ImpliedQuantity">
         <item quantity="one">{v} propozycja</item>
         <item quantity="few">{v} propozycje</item>
         <item quantity="many">{v} propozycji</item>
