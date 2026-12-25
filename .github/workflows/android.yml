@@ -79,11 +79,17 @@ jobs:
         run: |
           if ! ./gradlew :app:lintDebug --stacktrace > "$RUNNER_TEMP/jodo-lint.log" 2>&1; then
             tail -n 70 "$RUNNER_TEMP/jodo-lint.log"
-            grep -E 'Error: |error: |Lint found|^  [A-Za-z_].*\.xml:' "$RUNNER_TEMP/jodo-lint.log" | head -n 20 | while IFS= read -r line; do
+            report="$(find app/build/reports -maxdepth 1 -name 'lint-results-debug.txt' -print -quit)"
+            if [[ -n "$report" ]]; then
+              grep 'Error:' "$report" | head -n 60 > "$RUNNER_TEMP/jodo-lint-errors.txt" || true
+            else
+              grep -E 'Error: |error: |Lint found' "$RUNNER_TEMP/jodo-lint.log" | head -n 20 > "$RUNNER_TEMP/jodo-lint-errors.txt" || true
+            fi
+            while IFS= read -r line; do
               line="${line//'%'/'%25'}"
               line="${line//$'\r'/'%0D'}"
               echo "::error title=Android lint::$line"
-            done || true
+            done < "$RUNNER_TEMP/jodo-lint-errors.txt"
             exit 1
           fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
