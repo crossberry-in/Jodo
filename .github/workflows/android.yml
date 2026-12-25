@@ -42,7 +42,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if ! sdkmanager --channel=3 'platforms;android-37' 'build-tools;36.0.0' 'ndk;29.0.14206865' 'cmake;4.1.2' > "$RUNNER_TEMP/jodo-sdk-install.log" 2>&1; then
+          if ! sdkmanager 'platforms;android-37' 'build-tools;36.0.0' 'ndk;29.0.14206865' 'cmake;4.1.2' > "$RUNNER_TEMP/jodo-sdk-install.log" 2>&1; then
             tail -n 12 "$RUNNER_TEMP/jodo-sdk-install.log"
             while IFS= read -r line; do
               line="${line//'%'/'%25'}"
