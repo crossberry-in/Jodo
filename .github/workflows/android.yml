@@ -79,7 +79,10 @@ jobs:
         run: |
           if ! ./gradlew :app:lintDebug --stacktrace > "$RUNNER_TEMP/jodo-lint.log" 2>&1; then
             tail -n 70 "$RUNNER_TEMP/jodo-lint.log"
-            report="$(find app/build/reports -maxdepth 1 -name 'lint-results-debug.txt' -print -quit)"
+            find app/build -type f -iname '*lint*' | head -n 15 | while IFS= read -r path; do
+              echo "::notice title=Lint output::$path"
+            done
+            report="$(find app/build -type f -name 'lint-results-debug.txt' -print -quit)"
             if [[ -n "$report" ]]; then
               grep 'Error:' "$report" | head -n 60 > "$RUNNER_TEMP/jodo-lint-errors.txt" || true
             else
