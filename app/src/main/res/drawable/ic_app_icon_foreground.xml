@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- JODO monogram: four connected keycaps framing the central cursor. -->
+    <path android:fillColor="#F8F7FF" android:pathData="M29,28h50a9,9 0,9v34a9,9 0,9 -9,9H29a9,9 0,0 -9,-9V37a9,9 0,0 9,-9z"/>
+    <path android:fillColor="#635BCE" android:pathData="M33,40h16v7H33zM59,40h16v7H59zM33,53h16v7H33zM59,53h16v7H59zM39,66h30v6H39z"/>
+    <path android:fillColor="#18172A" android:pathData="M53,47l-5,16 6,-3 4,7 3,-2 -4,-7 7,-1z"/>
+</vector>
