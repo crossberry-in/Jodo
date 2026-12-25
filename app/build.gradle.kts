@@ -96,6 +96,20 @@ configure<ApplicationExtension> {
         compose = true
     }
 
+    // CI release signing is opt-in; missing values never fall back to the debug key.
+    val signingKeys = listOf("JODO_KEYSTORE_FILE", "JODO_KEYSTORE_PASSWORD", "JODO_KEY_ALIAS", "JODO_KEY_PASSWORD")
+    if (signingKeys.any { providers.environmentVariable(it).isPresent }) {
+        require(signingKeys.all { providers.environmentVariable(it).isPresent }) {
+            "All JODO release signing environment variables must be provided together"
+        }
+        signingConfigs.create("jodoRelease") {
+            storeFile = file(providers.environmentVariable("JODO_KEYSTORE_FILE").get())
+            storePassword = providers.environmentVariable("JODO_KEYSTORE_PASSWORD").get()
+            keyAlias = providers.environmentVariable("JODO_KEY_ALIAS").get()
+            keyPassword = providers.environmentVariable("JODO_KEY_PASSWORD").get()
+        }
+    }
+
     buildTypes {
         named("debug") {
             applicationIdSuffix = ".debug"
@@ -115,6 +129,9 @@ configure<ApplicationExtension> {
         }
 
         named("release") {
+            if (signingConfigs.findByName("jodoRelease") != null) {
+                signingConfig = signingConfigs.getByName("jodoRelease")
+            }
             versionNameSuffix = projectVersionNameSuffix
 
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
