@@ -277,7 +277,7 @@ abstract class CrashUtility private constructor() {
                     setContentTitle(title)
                     style = Notification.BigTextStyle().bigText(body)
                     setContentText(body)
-                    setSmallIcon(android.R.drawable.stat_notify_error)
+                    setSmallIcon(R.drawable.ic_jodo_notification)
                     setContentIntent(PendingIntent.getActivity(context, 0, crashDialogIntent, PendingIntent.FLAG_IMMUTABLE)).setAutoCancel(
                         true
                     )

@@ -579,6 +579,9 @@
     <string name="pref__other__show_app_icon__label" comment="Label of Show app icon preference in Other">Show app icon in launcher</string>
     <string name="pref__other__show_app_icon__summary_atleast_q" comment="Summary of Show app icon preference in Other for Android 10+">Always enabled on Android 10+ due to restrictions of the system</string>
 
+    <string name="jodo__publisher_title">Created by Crossberry</string>
+    <string name="jodo__publisher_summary">Visit Crossberry</string>
+
     <!-- About UI strings -->
     <string name="about__title" comment="Title of About activity">About JODO</string>
     <string name="about__app_icon_content_description" comment="Content description of app icon in About">App icon of JODO Keyboard</string>
