@@ -53,7 +53,13 @@ kotlin {
 
 configure<ApplicationExtension> {
     namespace = "dev.patrickgold.florisboard"
-    compileSdk = providers.gradleProperty("projectCompileSdk").get().toInt()
+    // API 37 is distributed by sdkmanager as android-37.0, not android-37.
+    // Keep the upstream API level and explicitly select its 37.0 platform.
+    compileSdk {
+        version = release(providers.gradleProperty("projectCompileSdk").get().toInt()) {
+            minorApiLevel = 0
+        }
+    }
     buildToolsVersion = tools.versions.buildTools.get()
     ndkVersion = tools.versions.ndk.get()
 

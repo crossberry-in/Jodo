@@ -45,6 +45,8 @@ jobs:
             git checkout --detach "refs/tags/$RELEASE_TAG"
           fi
           [[ "$(git rev-parse HEAD)" == "$(git rev-list -n 1 "refs/tags/$RELEASE_TAG")" ]] || exit 1
+          git fetch origin main
+          git merge-base --is-ancestor HEAD FETCH_HEAD || { echo 'Release tag must point to a commit on main'; exit 1; }
           version="$(sed -n 's/^projectVersionName=//p' gradle.properties)"
           [[ "$version" == "${RELEASE_TAG#v}" ]] || { echo "Tag $RELEASE_TAG does not match projectVersionName=$version"; exit 1; }
           code="$(sed -n 's/^projectVersionCode=//p' gradle.properties)"
@@ -57,10 +59,29 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Install Android toolchain
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          cmdline-tools-version: '14742923'
+          packages: '' # Avoid the action default obsolete `tools` SDK package.
+      - name: Install Android SDK packages
+        shell: bash
         run: |
           set -euo pipefail
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37' 'build-tools;36.0.0' 'ndk;29.0.14206865' 'cmake;4.1.2'
+          if ! sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0' 'ndk;29.0.14206865' 'cmake;4.1.2' > "$RUNNER_TEMP/jodo-sdk-install.log" 2>&1; then
+            echo 'Available Android 17 packages (bounded):'
+            sdkmanager --list --channel=3 2>/dev/null | grep -iE 'cinnamon|android-37|build-tools;37' | head -n 12 | while IFS= read -r package; do echo "::warning title=Available SDK package::$package"; done || true
+            tail -n 12 "$RUNNER_TEMP/jodo-sdk-install.log"
+            while IFS= read -r line; do
+              line="${line//'%'/'%25'}"
+              line="${line//$'\r'/'%0D'}"
+              echo "::error title=Android SDK installation::$line"
+            done < <(tail -n 6 "$RUNNER_TEMP/jodo-sdk-install.log")
+            echo "::error title=SDK package unavailable::The requested Android SDK package is absent; inspect Android 17 packages in this step log"
+            exit 1
+          fi
+      - name: Set up Rust 1.93.0
+        run: |
+          set -euo pipefail
           rustup toolchain install 1.93.0 --profile minimal
           rustup default 1.93.0
       - name: Validate secrets and decode keystore
@@ -76,7 +97,7 @@ jobs:
           chmod 600 "$RUNNER_TEMP/jodo-signing/release.jks"
           keytool -list -keystore "$RUNNER_TEMP/jodo-signing/release.jks" -storepass "$JODO_KEYSTORE_PASSWORD" -alias "$JODO_KEY_ALIAS" >/dev/null
       - name: Test and build signed release
-        run: ./gradlew :app:testReleaseUnitTest :app:assembleRelease :app:bundleRelease --stacktrace
+        run: ./gradlew :lib:kotlin:test :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease :app:bundleRelease --stacktrace
       - name: Verify artifacts, generate checksums and notes
         shell: bash
         run: |
@@ -87,6 +108,8 @@ jobs:
           test -s "$apk" && test -s "$aab"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$apk"
           jarsigner -verify -strict "$aab" >/dev/null
+          package="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
+          [[ "$package" == com.crossberry.jodo ]] || { echo "Wrong APK package: $package"; exit 1; }
           cp "$apk" "release-assets/jodo-${RELEASE_TAG}.apk"
           cp "$aab" "release-assets/jodo-${RELEASE_TAG}.aab"
           (cd release-assets && sha256sum *.apk *.aab > SHA256SUMS.txt)
@@ -99,6 +122,8 @@ jobs:
           path: |
             release-assets/
             app/build/test-results/
+            lib/kotlin/build/test-results/
+            app/build/reports/lint-results-*.html
             app/build/outputs/mapping/release/
           if-no-files-found: warn
           retention-days: 30

@@ -23,20 +23,97 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Install Android toolchain
+      - name: Runner Android diagnostics
+        shell: bash
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-unset}"
+          for tool in sdkmanager rustup java; do
+            if command -v "$tool" >/dev/null 2>&1; then
+              echo "$tool available: $(command -v "$tool")"
+            else
+              echo "::warning title=Toolchain diagnostic::$tool is unavailable before Android setup"
+            fi
+          done
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          cmdline-tools-version: '14742923'
+          packages: '' # Avoid the action default obsolete `tools` SDK package.
+      - name: Install Android SDK packages
+        shell: bash
         run: |
           set -euo pipefail
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-37' 'build-tools;36.0.0' 'ndk;29.0.14206865' 'cmake;4.1.2'
+          if ! sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0' 'ndk;29.0.14206865' 'cmake;4.1.2' > "$RUNNER_TEMP/jodo-sdk-install.log" 2>&1; then
+            echo 'Available Android 17 packages (bounded):'
+            sdkmanager --list --channel=3 2>/dev/null | grep -iE 'cinnamon|android-37|build-tools;37' | head -n 12 | while IFS= read -r package; do echo "::warning title=Available SDK package::$package"; done || true
+            tail -n 12 "$RUNNER_TEMP/jodo-sdk-install.log"
+            while IFS= read -r line; do
+              line="${line//'%'/'%25'}"
+              line="${line//$'\r'/'%0D'}"
+              echo "::error title=Android SDK installation::$line"
+            done < <(tail -n 6 "$RUNNER_TEMP/jodo-sdk-install.log")
+            echo "::error title=SDK package unavailable::The requested Android SDK package is absent; inspect Android 17 packages in this step log"
+            exit 1
+          fi
+      - name: Set up Rust 1.93.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'echo "::error title=Rust setup::rustup failed; inspect this step log"' ERR
           rustup toolchain install 1.93.0 --profile minimal
           rustup default 1.93.0
       - name: Build debug APK and run unit tests
-        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! ./gradlew :lib:kotlin:test :app:testDebugUnitTest :app:assembleDebug --stacktrace > "$RUNNER_TEMP/jodo-gradle.log" 2>&1; then
+            tail -n 100 "$RUNNER_TEMP/jodo-gradle.log"
+            sed -n '/^FAILURE: Build failed/,$p' "$RUNNER_TEMP/jodo-gradle.log" | head -n 35 | while IFS= read -r line; do
+              line="${line//'%'/'%25'}"
+              line="${line//$'\r'/'%0D'}"
+              echo "::error title=Gradle build failure::$line"
+            done
+            exit 1
+          fi
+      - name: Verify debug APK and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
+          package="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
+          [[ "$package" == com.crossberry.jodo.debug ]] || { echo "Wrong debug package: $package"; exit 1; }
+          (cd app/build/outputs/apk/debug && sha256sum app-debug.apk > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+      - name: Lint debug (required)
+        shell: bash
+        run: |
+          if ! ./gradlew :app:lintDebug --stacktrace > "$RUNNER_TEMP/jodo-lint.log" 2>&1; then
+            tail -n 70 "$RUNNER_TEMP/jodo-lint.log"
+            find app/build -type f -iname '*lint*' | head -n 15 | while IFS= read -r path; do
+              echo "::notice title=Lint output::$path"
+            done
+            report="$(find app/build -type f -name 'lint-results-debug.txt' -print -quit)"
+            if [[ -n "$report" ]]; then
+              grep 'Error:' "$report" | head -n 60 > "$RUNNER_TEMP/jodo-lint-errors.txt" || true
+            else
+              grep -E 'Error: |error: |Lint found' "$RUNNER_TEMP/jodo-lint.log" | head -n 20 > "$RUNNER_TEMP/jodo-lint-errors.txt" || true
+            fi
+            while IFS= read -r line; do
+              line="${line//'%'/'%25'}"
+              line="${line//$'\r'/'%0D'}"
+              echo "::error title=Android lint::$line"
+            done < "$RUNNER_TEMP/jodo-lint-errors.txt"
+            exit 1
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: jodo-debug-${{ github.run_id }}
           path: |
             app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/debug/SHA256SUMS.txt
             app/build/test-results/**
+            app/build/reports/lint-results-*.html
+            lib/kotlin/build/test-results/**
           if-no-files-found: warn
           retention-days: 14

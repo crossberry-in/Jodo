@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-rootProject.name = "JODO Keyboard"
+rootProject.name = "JODOKeyboard"
 
 pluginManagement {
     repositories {
