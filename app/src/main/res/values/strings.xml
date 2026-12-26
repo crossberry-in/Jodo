@@ -116,6 +116,22 @@
     <string name="incognito_mode__toast_after_enabled">Incognito mode is now enabled\n\n{app_name} will not learn words from your input while this mode is active</string>
     <string name="incognito_mode__toast_after_disabled">Incognito mode is now disabled by default</string>
 
+    <!-- Optional browser panel; opening a site always requires an explicit action. -->
+    <string name="browser__open">Browser</string>
+    <string name="browser__open__tooltip">Open browser panel</string>
+    <string name="browser__address">Search or enter HTTPS address</string>
+    <string name="browser__go">Go</string>
+    <string name="browser__home">Home</string>
+    <string name="browser__downloads_unavailable">Downloads are not supported in this browser panel</string>
+    <string name="browser__close">Close browser</string>
+    <string name="browser__back">Go back</string>
+    <string name="browser__forward">Go forward</string>
+    <string name="browser__reload">Reload page</string>
+    <string name="browser__stop">Stop loading</string>
+    <string name="browser__invalid">Only HTTPS pages are supported</string>
+    <string name="browser__resize">Drag to resize browser panel</string>
+    <string name="browser__engine">Search engine</string>
+
     <!-- Settings UI strings -->
     <string name="settings__title" comment="Title of Settings">JODO Settings</string>
     <string name="settings__preview_keyboard" comment="Hint for try your setup box">Try out your setup</string>
@@ -578,6 +594,9 @@
     <string name="pref__other__settings_language__label" comment="Label of Settings language preference in Other">Settings language</string>
     <string name="pref__other__show_app_icon__label" comment="Label of Show app icon preference in Other">Show app icon in launcher</string>
     <string name="pref__other__show_app_icon__summary_atleast_q" comment="Summary of Show app icon preference in Other for Android 10+">Always enabled on Android 10+ due to restrictions of the system</string>
+
+    <string name="jodo__publisher_title">Created by Crossberry</string>
+    <string name="jodo__publisher_summary">Visit Crossberry</string>
 
     <!-- About UI strings -->
     <string name="about__title" comment="Title of About activity">About JODO</string>

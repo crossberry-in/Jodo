@@ -1,0 +1,9 @@
+# JODO brand assets and migration
+
+The JODO icon uses the image supplied by the requester (treated as the approved Crossberry brand reference): a neon keyboard with a cyan-to-magenta speed swoosh. The adaptive launcher icon uses the supplied image as a foreground within the safe area over a separate dark-blue/purple gradient; the Android 13 themed icon is a simplified high-contrast keyboard/swoosh vector. Legacy density icons, round icons and a 512 × 512 store icon are derived from the supplied artwork. The About page links to https://crossberry.vercel.app and identifies Crossberry as the publisher. The foreground artwork contains no app name and is scaled down for launcher masks. The old upstream icon asset is not displayed.
+
+The application ID is already `com.crossberry.jodo`. The Kotlin/resource namespace remains `dev.patrickgold.florisboard` to preserve generated resource references, manifest service names and serialized compatibility. `ui://florisboard` deep links, extension MIME types, and preference keys remain unchanged for existing integrations. Changing the application ID means upstream FlorisBoard installs separately; there is no automatic settings migration. This fork is not yet a verified in-place upgrade from a production JODO release.
+
+The promotional graphic and store icon have been replaced. Existing upstream screenshots in `fastlane/metadata/android/en-US/images/phoneScreenshots/` depict FlorisBoard and **must not be published as JODO screenshots**; capture fresh images on a real JODO build after device validation. No device screenshots have been fabricated here.
+
+Settings keep upstream Compose/Material 3 navigation and system light/dark selection. Non-dynamic accents on pre-Android-12 use JODO violet; Android 12+ retains Material You accent behavior and existing user theme preferences. Brand text changes are limited to app-facing strings; upstream source namespaces, preference keys and copyright remain intact.

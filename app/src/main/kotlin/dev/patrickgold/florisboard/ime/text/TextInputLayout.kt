@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
+import dev.patrickgold.florisboard.ime.browser.BrowserPanel
 import dev.patrickgold.florisboard.ime.keyboard3.LocalImeController
 import dev.patrickgold.florisboard.ime.keyboard3.ui.ImeKeyboardBox
 import dev.patrickgold.florisboard.ime.smartbar.IncognitoDisplayMode
@@ -48,6 +49,7 @@ fun TextInputLayout(
     val imeController = LocalImeController.current
 
     val imeState by imeController.activeState.collectAsState()
+    val browserPanelVisible by imeController.browserPanelVisible.collectAsState()
     val isActionsOverflowVisible by remember {
         derivedStateOf { imeState.flags.isActionsOverflowVisible }
     }
@@ -62,6 +64,7 @@ fun TextInputLayout(
             .fillMaxWidth()
             .wrapContentHeight(),
     ) {
+        if (browserPanelVisible) BrowserPanel()
         Smartbar()
         if (isActionsOverflowVisible) {
             QuickActionsOverflowPanel()

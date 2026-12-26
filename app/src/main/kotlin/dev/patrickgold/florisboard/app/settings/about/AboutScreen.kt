@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Policy
@@ -59,6 +60,7 @@ fun AboutScreen() {
     val clipboardManager by context.clipboardManager()
 
     val appVersion = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
+    val publisherUrl = stringRes(R.string.jodo__publisher_url)
 
     FlorisScreenNg(
         title = stringRes(R.string.about__title),
@@ -74,8 +76,8 @@ fun AboutScreen() {
             ) {
                 FlorisCanvasIcon(
                     modifier = Modifier.requiredSize(64.dp),
-                    iconId = R.mipmap.floris_app_icon,
-                    contentDescription = "FlorisBoard app icon",
+                    iconId = R.mipmap.jodo_app_icon,
+                    contentDescription = stringRes(R.string.about__app_icon_content_description),
                 )
                 Text(
                     text = stringRes(R.string.floris_app_name),
@@ -85,7 +87,7 @@ fun AboutScreen() {
                 )
             }
             SegmentedListColumn {
-                val count = 6
+                val count = 7
                 Preference(
                     onClick = {
                         try {
@@ -138,15 +140,22 @@ fun AboutScreen() {
                     summary = stringRes(R.string.about__privacy_policy__summary),
                 )
                 Preference(
-                    onClick = { navController.navigate(Routes.Settings.ProjectLicense) },
+                    onClick = { uriHandler.openUri(publisherUrl) },
                     shapes = ListItemDefaults.segmentedShapes(4, count),
+                    icon = Icons.Default.Language,
+                    title = stringRes(R.string.jodo__publisher_title),
+                    summary = stringRes(R.string.jodo__publisher_summary),
+                )
+                Preference(
+                    onClick = { navController.navigate(Routes.Settings.ProjectLicense) },
+                    shapes = ListItemDefaults.segmentedShapes(5, count),
                     icon = Icons.Outlined.Description,
                     title = stringRes(R.string.about__project_license__title),
                     summary = stringRes(R.string.about__project_license__summary, "license_name" to "Apache 2.0"),
                 )
                 Preference(
                     onClick = { navController.navigate(Routes.Settings.ThirdPartyLicenses) },
-                    shapes = ListItemDefaults.segmentedShapes(5, count),
+                    shapes = ListItemDefaults.segmentedShapes(6, count),
                     icon = Icons.Outlined.Description,
                     title = stringRes(id = R.string.about__third_party_licenses__title),
                     summary = stringRes(id = R.string.about__third_party_licenses__summary),

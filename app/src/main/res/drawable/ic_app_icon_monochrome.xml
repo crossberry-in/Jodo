@@ -2,5 +2,7 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#000000" android:pathData="M29,28h50a9,9 0,0 1,9 9v34a9,9 0,0 1,-9 9H29a9,9 0,0 1,-9 -9V37a9,9 0,0 1,9 -9zM33,40v7h16v-7zM59,40v7h16v-7zM33,53v7h16v-7zM59,53v7h16v-7zM39,66v6h30v-6z"/>
+    <!-- High-contrast keyboard and swoosh for Android's themed icon mask. -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M23,59 L85,59 L92,83 L16,83 Z M27,65 L38,65 L36,71 L25,71 Z M41,65 L52,65 L52,71 L39,71 Z M55,65 L66,65 L68,71 L55,71 Z M69,65 L80,65 L83,71 L71,71 Z M26,74 L35,74 L33,79 L24,79 Z M38,74 L70,74 L73,79 L36,79 Z M73,74 L83,74 L85,79 L75,79 Z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M30,44 L65,44 L55,48 L30,48 Z M37,38 L70,38 L62,42 L37,42 Z M45,32 L79,32 C89,32 91,38 89,44 C83,54 59,60 25,61 C54,55 79,48 82,39 C83,35 77,35 73,35 Z"/>
 </vector>

@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isUnspecified
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.materialkolor.PaletteStyle
@@ -31,6 +32,7 @@ import com.materialkolor.dynamiccolor.ColorSpec
 import dev.patrickgold.florisboard.app.AppTheme
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
 import dev.patrickgold.jetpref.datastore.model.collectAsState
+import org.florisboard.lib.android.AndroidVersion
 import org.florisboard.lib.snygg.color.neutralDynamicColorScheme
 import org.florisboard.lib.snygg.color.systemAccentOrDefault
 
@@ -40,7 +42,10 @@ fun getColorScheme(
 ): ColorScheme {
     val prefs by FlorisPreferenceStore
     val accentColor by prefs.other.accentColor.collectAsState()
-    val seedColor = systemAccentOrDefault(accentColor)
+    // Prefer Material You on Android 12+, with JODO violet on older devices.
+    val seedColor = systemAccentOrDefault(
+        if (accentColor.isUnspecified && !AndroidVersion.ATLEAST_API31_S) Color(0xFF615CF3) else accentColor
+    )
     val isDark = theme.isDark || theme.isAuto && isSystemInDarkTheme()
     val isAmoled = theme.isAmoled && isDark
 

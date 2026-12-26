@@ -163,7 +163,7 @@ fun ThemeScreen() {
                     verticalAlignment = Alignment.CenterVertically,
                     leadingContent = { Icon(Icons.Default.Shop, null) },
                     content = { Text("Need inspiration?") },
-                    supportingContent = { Text("Visit the FlorisBoard Addons Store, an official place for the community to share themes.") },
+                    supportingContent = { Text("Visit the upstream FlorisBoard Addons Store to find compatible community themes.") },
                 )
                 SegmentedListItem(
                     onClick = { navController.navigate(Routes.Ext.Import(ExtensionImportScreenType.EXT_THEME)) },

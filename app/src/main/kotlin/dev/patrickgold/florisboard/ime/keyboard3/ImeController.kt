@@ -118,6 +118,7 @@ class ImeController(
 
     // TODO check if we can implement this differently
     val activeSmartbarVisibleDynamicActionsCount = MutableStateFlow(0)
+    val browserPanelVisible = MutableStateFlow(false)
 
     init {
         combine(
@@ -401,6 +402,15 @@ class ImeController(
                     state = state.copy(
                         flags = state.flags.withImeUiMode(ImeUiMode.MEDIA),
                     )
+                }
+                ImeActions.ToggleBrowserPanel -> {
+                    if (state.editor.info.inputAttributes.variation !in listOf(
+                        InputAttributes.Variation.PASSWORD,
+                        InputAttributes.Variation.VISIBLE_PASSWORD,
+                        InputAttributes.Variation.WEB_PASSWORD,
+                    )) {
+                        browserPanelVisible.value = !browserPanelVisible.value
+                    }
                 }
                 ImeActions.ShowClipboardPanel -> {
                     state = state.copy(
