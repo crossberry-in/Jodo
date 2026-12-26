@@ -17,17 +17,19 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Icon
@@ -47,6 +49,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
@@ -54,6 +57,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.viewinterop.AndroidView
 import dev.patrickgold.florisboard.R
 import dev.patrickgold.florisboard.app.FlorisPreferenceStore
@@ -74,16 +78,25 @@ fun BrowserPanel() {
     val engine by prefs.browser.searchEngine.collectAsState()
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
-    val screenHeight = LocalConfiguration.current.screenHeightDp.dp
-    val minHeight = 120.dp
-    val maxHeight = (screenHeight * 0.40f).coerceAtLeast(minHeight)
-    var height by remember { mutableStateOf((screenHeight * 0.28f).coerceIn(minHeight, maxHeight)) }
+    val configuration = LocalConfiguration.current
+    val screenHeight = configuration.screenHeightDp.dp
+    // Keep the keyboard and browser chrome visible even on short landscape displays.
+    val minHeight = 64.dp
+    val maxHeight = (screenHeight * if (screenHeight < 420.dp) 0.16f else 0.32f)
+        .coerceAtLeast(minHeight)
+    var height by remember { mutableStateOf((screenHeight * 0.24f).coerceIn(minHeight, maxHeight)) }
     val animatedHeight by animateDpAsState(height.coerceIn(minHeight, maxHeight), label = "browserHeight")
     var address by remember { mutableStateOf("") }
     var error by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
     var progress by remember { mutableIntStateOf(0) }
     var webView by remember { mutableStateOf<WebView?>(null) }
+    var canGoBack by remember { mutableStateOf(false) }
+    var canGoForward by remember { mutableStateOf(false) }
+    fun updateNavigation(view: WebView) {
+        canGoBack = view.canGoBack()
+        canGoForward = view.canGoForward()
+    }
 
     fun navigate() {
         val url = BrowserAddress.resolve(address, engine)
@@ -107,8 +120,12 @@ fun BrowserPanel() {
         }
     }
 
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 4.dp) {
-        Column {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        tonalElevation = 4.dp,
+        shadowElevation = 2.dp,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             // Only this handle intercepts vertical drags; web content retains ordinary touch scrolling.
             Surface(
                 modifier = Modifier
@@ -125,43 +142,68 @@ fun BrowserPanel() {
                 Text("━━", modifier = Modifier.padding(horizontal = 8.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Row(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 OutlinedTextField(
                     value = address,
                     onValueChange = { address = it; error = false },
                     label = { Text(stringResource(R.string.browser__address)) },
                     isError = error,
                     singleLine = true,
-                    modifier = Modifier.weight(1f).widthIn(min = 90.dp),
+                    shape = MaterialTheme.shapes.large,
+                    modifier = Modifier.weight(1f),
                 )
                 TextButton(onClick = ::navigate) { Text(stringResource(R.string.browser__go)) }
                 IconButton(onClick = { imeController.browserPanelVisible.value = false }) {
                     Icon(Icons.Default.Close, contentDescription = stringResource(R.string.browser__close))
                 }
             }
-            if (error) Text(stringResource(R.string.browser__invalid), color = MaterialTheme.colorScheme.error)
-            Row(modifier = Modifier.fillMaxWidth()) {
-                IconButton(enabled = webView?.canGoBack() == true, onClick = { webView?.goBack() }) {
+            if (error) Text(
+                stringResource(R.string.browser__invalid),
+                modifier = Modifier.padding(horizontal = 12.dp),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(enabled = canGoBack, onClick = { webView?.goBack() }) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.browser__back))
                 }
-                IconButton(enabled = webView?.canGoForward() == true, onClick = { webView?.goForward() }) {
+                IconButton(enabled = canGoForward, onClick = { webView?.goForward() }) {
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = stringResource(R.string.browser__forward))
                 }
                 IconButton(onClick = { if (loading) webView?.stopLoading() else webView?.reload() }) {
                     Icon(if (loading) Icons.Default.Stop else Icons.Default.Refresh,
                         contentDescription = stringResource(if (loading) R.string.browser__stop else R.string.browser__reload))
                 }
-                TextButton(onClick = { address = ""; webView?.loadUrl("about:blank") }) {
-                    Text(stringResource(R.string.browser__home))
+                IconButton(onClick = { address = ""; webView?.loadUrl("about:blank") }) {
+                    Icon(Icons.Default.Home, contentDescription = stringResource(R.string.browser__home))
                 }
                 // Engine choice is an existing app preference, not a remote suggestion API.
                 TextButton(onClick = {
                     val engines = BrowserAddress.SearchEngine.entries
                     scope.launch { prefs.browser.searchEngine.set(engines[(engine.ordinal + 1) % engines.size]) }
-                }) { Text(engine.name.replace('_', ' ')) }
+                }) {
+                    Text(
+                        engine.name.replace('_', ' '),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
-            if (loading) LinearProgressIndicator(
-                progress = { progress / 100f }, modifier = Modifier.fillMaxWidth(),
+            // A reserved thin track avoids shifting WebView content as loading starts/stops.
+            LinearProgressIndicator(
+                progress = { if (loading) progress / 100f else 0f },
+                modifier = Modifier.fillMaxWidth().height(3.dp),
+                color = if (loading) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.surfaceContainer,
+                trackColor = MaterialTheme.colorScheme.surfaceContainer,
             )
             AndroidView(
                 factory = { ctx ->
@@ -188,6 +230,7 @@ fun BrowserPanel() {
                             }
                             override fun onPageFinished(view: WebView, url: String) {
                                 loading = false
+                                updateNavigation(view)
                             }
                             override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
                                 imeController.browserPanelVisible.value = false
@@ -197,6 +240,7 @@ fun BrowserPanel() {
                         webChromeClient = object : WebChromeClient() {
                             override fun onProgressChanged(view: WebView, newProgress: Int) {
                                 progress = newProgress
+                                updateNavigation(view)
                             }
                         }
                         setDownloadListener { _, _, _, _, _ ->
@@ -206,7 +250,7 @@ fun BrowserPanel() {
                         webView = this
                     }
                 },
-                modifier = Modifier.fillMaxWidth().height(animatedHeight).heightIn(min = minHeight),
+                modifier = Modifier.fillMaxWidth().height(animatedHeight),
             )
         }
     }
