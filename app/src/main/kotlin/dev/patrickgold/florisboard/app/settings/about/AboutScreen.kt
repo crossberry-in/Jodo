@@ -60,6 +60,7 @@ fun AboutScreen() {
     val clipboardManager by context.clipboardManager()
 
     val appVersion = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
+    val publisherUrl = stringRes(R.string.jodo__publisher_url)
 
     FlorisScreenNg(
         title = stringRes(R.string.about__title),
@@ -139,7 +140,7 @@ fun AboutScreen() {
                     summary = stringRes(R.string.about__privacy_policy__summary),
                 )
                 Preference(
-                    onClick = { uriHandler.openUri(stringRes(R.string.jodo__publisher_url)) },
+                    onClick = { uriHandler.openUri(publisherUrl) },
                     shapes = ListItemDefaults.segmentedShapes(4, count),
                     icon = Icons.Default.Language,
                     title = stringRes(R.string.jodo__publisher_title),
