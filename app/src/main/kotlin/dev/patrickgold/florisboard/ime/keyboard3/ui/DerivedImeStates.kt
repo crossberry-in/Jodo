@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import dev.patrickgold.florisboard.clipboardManager
+import dev.patrickgold.florisboard.ime.editor.InputAttributes
 import dev.patrickgold.florisboard.ime.keyboard3.ImeActions
 import dev.patrickgold.florisboard.ime.keyboard3.LocalImeController
 import dev.patrickgold.florisboard.subtypeManager
@@ -75,6 +76,13 @@ fun rememberDerivedEnabledState(
                     }
                     ImeActions.SelectAll.name -> {
                         isRichInputEditor
+                    }
+                    ImeActions.ToggleBrowserPanel.name -> {
+                        imeState.editor.info.inputAttributes.variation !in listOf(
+                            InputAttributes.Variation.PASSWORD,
+                            InputAttributes.Variation.VISIBLE_PASSWORD,
+                            InputAttributes.Variation.WEB_PASSWORD,
+                        )
                     }
                     ImeActions.SwitchToNextSubtype.name -> {
                         isMultiLingual

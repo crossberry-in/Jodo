@@ -52,6 +52,7 @@ object ImeActions {
     val ShowTextPanel = flAction("show_text_panel")
     val ShowMediaPanel = flAction("show_media_panel")
     val ShowClipboardPanel = flAction("show_clipboard_panel")
+    val ToggleBrowserPanel = flAction("toggle_browser_panel")
 
     val Undo = flAction("undo")
     val Redo = flAction("redo")
@@ -90,6 +91,7 @@ object ImeActions {
         ShowInputMethodPicker,
         ShowMediaPanel,
         ShowClipboardPanel,
+        ToggleBrowserPanel,
         Settings,
         Undo,
         Redo,

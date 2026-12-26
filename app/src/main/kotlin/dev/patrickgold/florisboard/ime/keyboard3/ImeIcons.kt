@@ -35,6 +35,7 @@ object ImeIcons {
     val HideKeyboard = flIcon("hide_keyboard")
     val LanguageSwitch = flIcon("language_switch")
     val ClipboardPanel = flIcon("clipboard_panel")
+    val BrowserPanel = flIcon("browser_panel")
     val MediaPanel = flIcon("media_panel")
     val TextPanel = flIcon("text_panel")
     val Noop = flIcon("noop")

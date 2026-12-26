@@ -52,6 +52,7 @@ import dev.patrickgold.florisboard.ime.text.gestures.SwipeAction
 import dev.patrickgold.florisboard.ime.theme.PreferredThemeMode
 import dev.patrickgold.florisboard.ime.window.ImeWindowConfig
 import dev.patrickgold.jetpref.datastore.annotations.Preferences
+import dev.patrickgold.florisboard.ime.browser.BrowserAddress
 import dev.patrickgold.jetpref.datastore.jetprefDataStoreOf
 import dev.patrickgold.jetpref.datastore.model.LocalTime
 import dev.patrickgold.jetpref.datastore.model.PreferenceData
@@ -68,6 +69,14 @@ val FlorisPreferenceStore = jetprefDataStoreOf(FlorisPreferenceModel::class)
 abstract class FlorisPreferenceModel : PreferenceModel() {
     companion object {
         const val NAME = "florisboard-app-prefs"
+    }
+
+    val browser = Browser()
+    inner class Browser {
+        val searchEngine = enum(
+            key = "browser__search_engine",
+            default = BrowserAddress.SearchEngine.DUCK_DUCK_GO,
+        )
     }
 
     val clipboard = Clipboard()

@@ -4,7 +4,7 @@ JODO Keyboard by [Crossberry](https://crossberry.vercel.app) is an independent A
 
 **Status:** early fork, not a production release. The installed application ID is `com.crossberry.jodo`. The source namespace remains `dev.patrickgold.florisboard` for compatibility. Launcher name, initial icon/splash artwork, English onboarding/notifications and repository links have been adapted. A debug APK was built and verified in [GitHub Actions run 51820933406](https://github.com/crossberry-in/Jodo/actions/runs/51820933406); device installation and release signing remain unverified. Existing features should not be confused with newly implemented or tested JODO features.
 
-See [brand assets](BRANDING.md), [architecture](ARCHITECTURE.md), [build instructions](BUILDING.md), [privacy](PRIVACY.md), [roadmap](ROADMAP-JODO.md) and [changelog](CHANGELOG.md) and [CI/release instructions](RELEASE.md). Upstream's documentation is available at https://github.com/florisboard/florisboard.
+See [experimental browser limitations](BROWSER.md), [brand assets](BRANDING.md), [architecture](ARCHITECTURE.md), [build instructions](BUILDING.md), [privacy](PRIVACY.md), [roadmap](ROADMAP-JODO.md) and [changelog](CHANGELOG.md) and [CI/release instructions](RELEASE.md). Upstream's documentation is available at https://github.com/florisboard/florisboard.
 
 ## Install (after a successful local build)
 
